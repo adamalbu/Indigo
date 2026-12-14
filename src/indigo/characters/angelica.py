@@ -1,7 +1,8 @@
 import math
 
 from indigo.Controls import PLAYER_COLOURS
-from indigo.GameSnake import Box, Particles, random_number, Sound, Text
+from indigo.GameSnake import Box, Particles, random_number, Text
+from gamesnake.sound import Sound
 from indigo.game.gravity import gravity_fields
 import indigo.game.game as _game
 from indigo.game.combat.hitbox import _NoReflect

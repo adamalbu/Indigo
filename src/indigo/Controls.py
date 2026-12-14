@@ -2,6 +2,8 @@ import copy
 import json
 import os
 
+from gamesnake.sound import Sound
+from gamesnake.screen import Screen
 from indigo.GameSnake import *
 
 __all__ = [

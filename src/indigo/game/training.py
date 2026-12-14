@@ -1,12 +1,13 @@
 import indigo.game.combat.projectile as _projectile
 import indigo.game.game as _game
 from indigo import MatchSystem as ms
+from gamesnake.screen import Screen
 from indigo.characters.characters import CHARACTERS
 from indigo.Controls import MAX_PLAYERS
 from indigo.game.dummy import DUMMY_BEHAVIOURS
 from indigo.game.map import MAPS
 from indigo.game.settings import settings
-from indigo.GameSnake import Box, Gamepad, Keyboard, Particles, Screen, Text
+from indigo.GameSnake import Box, Gamepad, Keyboard, Particles, Text
 from indigo.Menus import MENU_BG, Item, Menu, character_select
 
 # ==========================================================

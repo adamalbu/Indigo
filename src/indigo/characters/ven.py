@@ -1,5 +1,6 @@
 from indigo.Controls import PLAYER_COLOURS
-from indigo.GameSnake import Sound, Box, Particles
+from indigo.GameSnake import Box, Particles
+from gamesnake.sound import Sound
 from indigo.game.combat.hitbox import Hitbox
 from indigo.game.combat.move import Move
 from indigo.game.combat.attack import Attack

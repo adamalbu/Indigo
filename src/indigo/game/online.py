@@ -5,8 +5,9 @@ import zlib
 import pygame
 
 from indigo import Network, MatchSystem as ms
+from gamesnake.screen import Screen
 from indigo.Controls import ACTIONS, PLAYER_COLOURS
-from indigo.GameSnake import Screen, Keyboard, Mouse, Gamepad, Text
+from indigo.GameSnake import Keyboard, Mouse, Gamepad, Text
 from indigo.Menus import MENU_BG, Menu, Item
 from indigo.game.settings import settings
 from indigo.game.map import MAPS

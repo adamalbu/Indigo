@@ -1,7 +1,8 @@
 import math
 
 from indigo.Controls import PLAYER_COLOURS
-from indigo.GameSnake import Stage, Screen, Particles, Zone, Box
+from indigo.GameSnake import Stage, Particles, Zone, Box
+from gamesnake.screen import Screen
 from indigo.game.rng import sim_rng
 import indigo.game.game as _game
 from indigo.game.combat.hitbox import Hitbox

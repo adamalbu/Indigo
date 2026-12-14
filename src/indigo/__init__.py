@@ -1,6 +1,8 @@
 import asyncio
 import tracemalloc
 
+from gamesnake.screen import Screen
+
 tracemalloc.start()
 
 from indigo.game.game import (

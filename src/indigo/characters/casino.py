@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import indigo.game.game as _game
 from indigo import MatchSystem as ms
+from gamesnake.screen import Screen
 from indigo.characters.angelica import Angellica
 from indigo.characters.bombhead import Bombhead
 from indigo.characters.cap_n_rex import Barrel, CaptnRex
@@ -23,7 +24,8 @@ from indigo.game.combat.move import Move
 from indigo.game.combat.projectile import Projectile
 from indigo.game.player import COYOTE_TIME, Player
 from indigo.game.rng import sim_rng
-from indigo.GameSnake import Box, Particles, Screen, Sound, Text
+from indigo.GameSnake import Box, Particles, Text
+from gamesnake.sound import Sound
 
 CASINO_COINS = 3  # coins on the meter
 CASINO_GOLD = (255, 205, 60)  # heads

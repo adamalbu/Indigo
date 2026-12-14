@@ -1,7 +1,9 @@
 import math
 
 from indigo.Controls import PLAYER_COLOURS
-from indigo.GameSnake import Box, Particles, Sound, Zone, Text, Stage, Screen
+from indigo.GameSnake import Box, Particles, Zone, Text, Stage
+from gamesnake.sound import Sound
+from gamesnake.screen import Screen
 import indigo.game.game as _game
 from indigo.characters.the_watcher import portal_transit
 from indigo.game.combat.hitbox import _NoReflect

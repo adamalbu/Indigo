@@ -1,6 +1,7 @@
 import math
 
-from indigo.GameSnake import Particles, Stage, Screen, Text
+from indigo.GameSnake import Particles, Stage, Text
+from gamesnake.screen import Screen
 import indigo.game.game as _game
 from indigo.game.combat.hitbox import Hitbox
 from indigo.game.combat.move import Move

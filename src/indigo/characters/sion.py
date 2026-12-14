@@ -1,8 +1,9 @@
 import math
 
 from indigo import MatchSystem as ms
+from gamesnake.screen import Screen
 from indigo.Controls import PLAYER_COLOURS
-from indigo.GameSnake import Text, Particles, Box, Zone, Screen
+from indigo.GameSnake import Text, Particles, Box, Zone
 from indigo.characters.the_watcher import player_fits
 from indigo.game.combat.hitbox import Hitbox, BLOOD
 from indigo.game.combat.move import Move

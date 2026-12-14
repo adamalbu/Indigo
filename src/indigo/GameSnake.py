@@ -1,10 +1,6 @@
-import asyncio
 import math
-import os
 import random
-import sys
 import textwrap
-from importlib.resources import as_file, files
 
 import pygame
 
@@ -14,8 +10,6 @@ __all__ = [
     "Keyboard",
     "Mouse",
     "Particles",
-    "Screen",
-    "Sound",
     "Sprite",
     "Stage",
     "Text",
@@ -27,39 +21,23 @@ __all__ = [
     "random_number",
 ]
 
+from gamesnake.assets import (
+    _load_images,
+    _get_font,
+)
+from gamesnake.screen import Screen
+
+
 # All Of This Code is Based off of the pygame library!, You Can Read About it Here: https://www.pygame.org/docs/
 # Pygame allows python to draw to the screen, and read inputs!
 
 # This Is Useful for a Variety of Things, especially, making games!
 
 
-# ======Intialisation======
-
-# Typically, we have to ask pygame to intialise (or set itself up) before we can do anything in our script
-# This is Done For You
-pygame.init()
-
-# We also setup the clock internally, Which will be used in later scripts
-_clock = pygame.time.Clock()
 
 # The font used for zone labels
-_font = pygame.font.Font(None, 20)
-
-# General Other Constants
-_ROTATE_MODES = ("all", "flip", "none")
-_EDGE_MODES = ("free", "onscreen", "bounce")
-
-# ===== NEW: Controller Support =====
-# Pygame has a standardised controller system, which gives Xbox, PlayStation and Switch controllers ONE shared layout.
-# It is optional, so if this version of pygame doesnt have it, controllers are simply switched off (the keyboard still works!)
-try:
-    from pygame._sdl2 import controller as _controller
-
-    _controller.init()
-except Exception:
-    _controller = None
-
-# More Setup Can Be Found Later in the Script, But We Need to Intialise Pygame First, as a variety of Functions Depend On It!
+# TODO: probably important?
+# _font = pygame.font.Font(None, 20)
 
 # ======TYPES======
 
@@ -72,241 +50,37 @@ except Exception:
 # For Example: (255,55,77)
 
 
-def color(c):
-    if isinstance(c, str):
-        try:
-            return pygame.Color(c)
-        except (
-            ValueError
-        ):  # If You Input Something Invalid, A Reminder is Sent as an Error Message
-            raise ValueError(
-                f"Error!: Unknown Colour '{c}', Try Using a Valid Colour Found at https://www.pygame.org/docs/ref/color_list.html, or a (r,g,b) value!"
-            )
-    try:
-        return pygame.Color(*c)
-    except (TypeError, ValueError):
-        raise ValueError(
-            f"Error!: Incorrect RGB Value, it should be in the form (r,g,b), with brackets around it! eg. (255,0,0)"
-        )
-
-
-colour = color  # Incase The Spirit Of The British Takes You Over
-
-
-# This Function Is Acctually Used Internally, But It Uses the key_code Function of pygame.
-# You Can Find Valid Keycodes Here: https://www.pygame.org/docs/ref/key.html
-def _key_code(name):
-    try:
-        return pygame.key.key_code(name.lower().replace(" arrow", ""))
-    except ValueError:
-        raise ValueError(
-            f"Error!: Invalid Key {name}, Find Valid Keys Here!: https://www.pygame.org/docs/ref/key.html"
-        )
-
-
-# ======SCREEN======
-
-
-class _Screen:
-    def __init__(self, width=480, height=360, resizable=False):
-
-        # You Can Read Any Screen Variables Using screen.(variable)
-        # For Example, You can Get the screen width using
-        # Screen.width
-
-        self.width = width
-        self.height = height
-        self.resizable = resizable
-        self.is_fullscreen = False
-        self.surface = None
-        self.fps = 30
-        self.running = True
-        self.background = "white"
-        self._freeze = (
-            0  # NEW: how many frames of hitstop are still waiting to be played
-        )
-        self.frame_hooks = []  # NEW: functions called at the start of every frame (Remote.py works out which phone buttons were just pressed)
-        self.overlays = []  # NEW: functions called with the finished picture just before it is shown (the QR code; Remote.py also copies the picture to phones)
-        self._screen_set()
-
-    def _screen_set(
-        self,
-    ):  # This is called internally, to apply your changes after you set them
-        flags = pygame.SCALED
-        if self.resizable:
-            flags |= pygame.RESIZABLE
-        if self.is_fullscreen:
-            flags |= pygame.FULLSCREEN
-        self.surface = pygame.display.set_mode((self.width, self.height), flags)
-        self.surface.fill(
-            self.background
-        )  # Fixes a Bug Where the Screen would be black for exactly 1 frame after running
-
-    # The Update function is Very Important!
-    # Your Screen Doesnt Visually Change, Unless you do Screen.update() at the end of your code!
-    # The Example Script Has This Implemented for you, but if you start from a fresh file, remember that!
-
-    # Remember to do Screen.update() At The End of Your Gameloop!
-
-    # This is probably the most important function in the code
-    async def update(self):
-        Keyboard._new_frame()
-        Mouse._new_frame()
-        for hook in self.frame_hooks:
-            hook()
-        self._read_events()
-        Gamepad._poll()  # NEW: controllers are read once per frame, just like the keyboard
-
-        await self._show_frame(advance=True)
-
-        # NEW: Hitstop! If Screen.hitstop() was called during this frame, we hold the picture here for a few frames.
-        # Your game loop is stuck inside this function while we do, so EVERYTHING freezes without you changing any code.
-        while self._freeze > 0 and self.running:
-            self._freeze -= 1
-            self._read_events()  # still listen to the keyboard, WITHOUT clearing it, so a button pressed during the freeze still counts afterwards
-            await self._show_frame(advance=False)
-
-    # Reads everything the window has told us since last time (key presses, clicks, the window being closed)
-    def _read_events(self):
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                self.running = False
-            Keyboard._handle(event)
-            Mouse._handle(event)
-
-    # Draws one frame and waits for the next one. advance=False redraws the exact same picture (nothing moves)
-    async def _show_frame(self, advance):
-        Stage._draw_frame(
-            advance
-        )  # Draw order -> camera, backdrop, tiles, sprites, particles, then zones
-        for overlay in self.overlays:  # NEW: finished-picture hooks (QR code, and the copy of the screen that phones show)
-            overlay(self.surface)
-        pygame.display.flip()
-        self.surface.fill(self.background)
-        _clock.tick(self.fps)
-        await asyncio.sleep(
-            0
-        )  # hands control back to the browser for a moment (required on the web, free on desktop)
-
-    # NEW: Freezes the whole game for a few frames. Great for making big hits feel heavy!
-    # Example: Screen.hitstop(6) freezes for 6 frames (a tenth of a second at 60 fps)
-    # The freeze happens at the next Screen.update(), and bigger numbers stack by taking the largest, not adding.
-    def hitstop(self, frames):
-        self._freeze = max(self._freeze, int(frames))
-
-    # Using Pygame, We can Modify the Size of The Screen, to Enlarge it, and go beyond the typical size!
-    def size(
-        self, width, height
-    ):  # Simply input your desired width and height in pixels!
-        self.width = width
-        self.height = height
-        self._screen_set()
-
-    # We Can Also Set Whether or Not The Window Can Be Resized By Users, By Clicking and Dragging on the Edge
-    def set_resizable(self, on=True):  # Simply input True, or False
-        self.resizable = on
-        self._screen_set()
-
-    # We Can Also, Toggle Fullscreen For the User!
-    def fullscreen(self, on=True):  # Simply input True or False
-        self.is_fullscreen = on
-        self._screen_set()
-
-    def toggle_fullscreen(
-        self,
-    ):  # This Does The Same Thing as Fullscreen, but it will toggle it for you
-        self.is_fullscreen = (
-            not self.is_fullscreen
-        )  # This Flips Fullscreen from off to on, and on to off!
-        self._screen_set()
-
-
-# ======ASSETS======
-
-# Sprites and Backdrops can be placed into the folders Next to Your Script!
-# Tiles (for TileMap) go in a folder called "tiles"
-_IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".gif", ".bmp")
-_SOUND_TYPES = (".wav", ".ogg", ".mp3")
-_FONT_TYPES = (".ttf", ".otf")
-
-
-def _find_project_folder():
-    main = sys.modules.get("__main__")
-    path = getattr(main, "__file__", None)
-    return os.path.dirname(os.path.abspath(path)) if path else os.getcwd()
-
-
-_project_dir = _find_project_folder()
-
-# This is Used Internally, to Load Images from disk, once!,
-
-# Why would we only load them once?, well say your using a list to create alot of sprites at once, loading the images alot of times is
-# Really, Really Slow.
-# To Fix this, were going to create an _image_cache, and store the images there.
-
-# Images are loaded from the disk ONCE, then remembered.
-_image_cache = {}
-
-
-def _load_images_from_disk(kind, name):
-    folder = os.path.join(_project_dir, kind)
-    if not os.path.isdir(folder):
-        raise FileNotFoundError(
-            f"Error!: No Folder Named '{kind}'. It Should Be Next to Your Script, Here: {_project_dir}"
-        )
-
-    for ext in _IMAGE_TYPES:  # Single Sprites
-        path = os.path.join(folder, name + ext)
-        if os.path.isfile(path):
-            return [(name, pygame.image.load(path).convert_alpha())]
-
-    sub = os.path.join(folder, name)  # Folders of Costumes
-    if os.path.isdir(sub):
-        files = sorted(f for f in os.listdir(sub) if f.lower().endswith(_IMAGE_TYPES))
-        if files:
-            return [
-                (
-                    os.path.splitext(f)[0],
-                    pygame.image.load(os.path.join(sub, f)).convert_alpha(),
-                )
-                for f in files
-            ]
-
-    found = sorted({os.path.splitext(f)[0] for f in os.listdir(folder)})
-    raise FileNotFoundError(
-        f"Error!: Could Not Find '{name}' in your '{kind}' folder. Found: {', '.join(found) or 'Nothing'}"
-    )
-
-
-# This Loads the images directly out of the cache.
-def _load_images(kind, name):
-    kind = assets/kind
-    if (kind, name) not in _image_cache:
-        _image_cache[(kind, name)] = _load_images_from_disk(kind, name)
-    return _image_cache[(kind, name)]
-
-
-def _find_sound(name):
-    folder = os.path.join(_project_dir, assets / "sounds")
-    if not os.path.isdir(folder):
-        raise FileNotFoundError(
-            f"Error!: No Folder Named 'sounds'. It Should Be Next to Your Script, Here: {_project_dir}"
-        )
-    for ext in _SOUND_TYPES:
-        path = os.path.join(folder, name + ext)
-        if os.path.isfile(path):
-            return path
-    for file in sorted(
-        os.listdir(folder)
-    ):  # same name with different capitals (Windows doesn't mind, Linux and browsers do)
-        base, ext = os.path.splitext(file)
-        if base.lower() == name.lower() and ext.lower() in _SOUND_TYPES:
-            return os.path.join(folder, file)
-    found = sorted({os.path.splitext(f)[0] for f in os.listdir(folder)})
-    raise FileNotFoundError(
-        f"Error!: Could Not Find '{name}' in your 'sounds' folder. Found: {', '.join(found) or 'Nothing'}"
-    )
-
+# def color(c):
+#     if isinstance(c, str):
+#         try:
+#             return pygame.Color(c)
+#         except (
+#             ValueError
+#         ):  # If You Input Something Invalid, A Reminder is Sent as an Error Message
+#             raise ValueError(
+#                 f"Error!: Unknown Colour '{c}', Try Using a Valid Colour Found at https://www.pygame.org/docs/ref/color_list.html, or a (r,g,b) value!"
+#             )
+#     try:
+#         return pygame.Color(*c)
+#     except (TypeError, ValueError):
+#         raise ValueError(
+#             f"Error!: Incorrect RGB Value, it should be in the form (r,g,b), with brackets around it! eg. (255,0,0)"
+#         )
+#
+#
+# colour = color  # Incase The Spirit Of The British Takes You Over
+#
+#
+# # This Function Is Acctually Used Internally, But It Uses the key_code Function of pygame.
+# # You Can Find Valid Keycodes Here: https://www.pygame.org/docs/ref/key.html
+# def _key_code(name):
+#     try:
+#         return pygame.key.key_code(name.lower().replace(" arrow", ""))
+#     except ValueError:
+#         raise ValueError(
+#             f"Error!: Invalid Key {name}, Find Valid Keys Here!: https://www.pygame.org/docs/ref/key.html"
+#         )
+#
 
 # ======SPRITES======
 
@@ -657,37 +431,6 @@ class _Drawn(Sprite):
 _font_cache = {}
 
 
-def _get_font(name, size, bold, italic):
-    key = (name, size, bold, italic)
-    if key not in _font_cache:
-        font = None
-        if (
-            name is not None
-        ):  # first look in a folder called "fonts" next to your script, then at the fonts installed on the computer
-            folder = os.path.join(_project_dir, assets / "fonts")
-            if os.path.isdir(
-                folder
-            ):  # compared in lower case, because "Pixelart.TTF" is a different file to "Pixelart.ttf" on Linux and in the browser
-                for file in sorted(os.listdir(folder)):
-                    base, ext = os.path.splitext(file)
-                    if base.lower() == name.lower() and ext.lower() in _FONT_TYPES:
-                        font = pygame.font.Font(os.path.join(folder, file), size)
-                        break
-            if font is None:
-                try:
-                    font = pygame.font.SysFont(name, size)
-                except (
-                    Exception
-                ):  # no system fonts at all (a browser): use pygame's built in one
-                    font = pygame.font.Font(None, size)
-        else:
-            font = pygame.font.Font(None, size)
-        font.set_bold(bold)
-        font.set_italic(italic)
-        _font_cache[key] = font
-    return _font_cache[key]
-
-
 # Splits text into lines no wider than width pixels (and keeps any \n you wrote yourself)
 def _wrap_lines(text, font, width):
     lines = []
@@ -695,7 +438,7 @@ def _wrap_lines(text, font, width):
         line = ""
         for word in paragraph.split(" "):
             trial = word if not line else line + " " + word
-            if line and font.size(trial)[0] > width:
+            if line and font.resize(trial)[0] > width:
                 lines.append(line)
                 line = word
             else:
@@ -1104,8 +847,6 @@ class Zone:
 
 
 # ======TILEMAP======
-
-assets = files("indigo") / "assets"
 
 # Draw your level as text! Every character is one tile.
 # legend says which image (from the 'tiles' folder) each character uses.
@@ -1618,72 +1359,6 @@ class _Gamepad:
         return on
 
 
-# ======SOUND======
-class _Sound:
-    def __init__(self):
-        self._cache = {}  # sounds are stored here
-        self._volume = 100  # a percentage, like Scratch
-        self._works = (
-            pygame.mixer.get_init() is not None
-        )  # did pygame find the speakers?
-        if not self._works:
-            try:
-                pygame.mixer.init()
-                self._works = True
-            except pygame.error:
-                print("Warning!: Speakers not found, so sounds are switched off.")
-
-    @property
-    def volume(self):
-        return self._volume
-
-    @volume.setter
-    def volume(self, percent):
-        self._volume = max(0, min(100, percent))  # keeps it between 0 and 100
-        if self._works:
-            pygame.mixer.music.set_volume(self._volume / 100)
-
-    # Play Sounds can Overlap Themselves!
-    def play(self, name):
-        if name not in self._cache:
-            path = _find_sound(
-                name
-            )  # runs even with no speakers, so typos are still caught
-            try:
-                self._cache[name] = pygame.mixer.Sound(path) if self._works else None
-            except pygame.error as e:
-                raise ValueError(
-                    f"Error!: Could not load '{name}' ({e}). Try a .wav or .ogg file!"
-                )
-        sound = self._cache[name]
-        if sound:
-            sound.set_volume(self._volume / 100)
-            sound.play()
-
-    # play_music comes with an explicit number of loops to be played, using -1 will repeat the music infintely.
-    def play_music(self, name, loops=-1):  # -1 means repeat forever
-        path = _find_sound(name)
-        if not self._works:
-            return
-        try:
-            pygame.mixer.music.load(path)
-        except pygame.error as e:
-            raise ValueError(
-                f"Error!: Could not load '{name}' ({e}). Try a .wav or .ogg file!"
-            )
-        pygame.mixer.music.set_volume(self._volume / 100)
-        pygame.mixer.music.play(loops)
-
-    def stop_music(self):
-        if self._works:
-            pygame.mixer.music.stop()
-
-    def stop_all(self):  # like Scratch's "stop all sounds"
-        if self._works:
-            pygame.mixer.stop()
-            pygame.mixer.music.stop()
-
-
 # ======RANDOM======
 
 
@@ -1708,10 +1383,8 @@ def random_float():
 # ====== SETUP ======
 
 # There are a Few Final Things to Setup, Which we do at The End of This Script.
-Screen = _Screen()  # This Creates a New Screen, called "Screen". We call this Instantiating, Which is Creating a new Object out of a Class!
 Keyboard = _Keyboard()  # This Allows You To Use Keyboard to Detect Keyboard input!
 Mouse = _Mouse()  # This allows You to Use Mouse input
 Gamepad = _Gamepad()  # THis allows you to use controller input
 Stage = _Stage()  # Sets up the stage
 Particles = _Particles()  # Sets up the particle system
-Sound = _Sound()  # Sets up the audio system

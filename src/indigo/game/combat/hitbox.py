@@ -1,7 +1,9 @@
 import math
 
 from indigo import MatchSystem as ms
-from indigo.GameSnake import Zone, Particles, Sound, random_number, Screen
+from gamesnake.screen import Screen
+from indigo.GameSnake import Zone, Particles, random_number
+from gamesnake.sound import Sound
 import indigo.game.game as _game
 
 

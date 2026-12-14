@@ -365,7 +365,7 @@ async def main_menu(settings, title="PLATFORM FIGHTER"):
 
 async def settings_menu(settings):
     def toggle_fullscreen():
-        settings.fullscreen = not settings.fullscreen
+        settings.set_fullscreen = not settings.set_fullscreen
         settings.apply()
 
     def change_volume(step):
@@ -382,7 +382,7 @@ async def settings_menu(settings):
         Item("Controls", on_confirm=lambda: controls_menu(settings)),
         Item(
             "Fullscreen",
-            value=lambda: "On" if settings.fullscreen else "Off",
+            value=lambda: "On" if settings.set_fullscreen else "Off",
             on_confirm=toggle_fullscreen,
             on_left=toggle_fullscreen,
             on_right=toggle_fullscreen,
