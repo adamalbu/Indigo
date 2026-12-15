@@ -3,9 +3,6 @@ import random
 
 import pygame
 
-from gamesnake.screen import Screen
-from gamesnake.stage import Stage
-
 # Particles are tiny, short-lived dots. Perfect for blood, sparks, dust, smoke, explosions, confetti...
 # You never have to move or draw them, the Stage does it for you!
 #
@@ -116,16 +113,16 @@ class _Particles:
                 alive.append(p)
         self._list = alive
 
-    def _draw(self):
+    def _draw(self, offset, surface):
         if not self._list:
             return
-        ox, oy = Stage._offset()
+        ox, oy = offset
         for p in self._list:
             radius = max(
                 1, round(p.size * p.life / p.max_life)
             )  # shrinks to nothing as it ages
             px, py = (p.x, p.y) if p.fixed else (p.x - ox, p.y - oy)
-            pygame.draw.circle(Screen.surface, p.colour, (round(px), round(py)), radius)
+            pygame.draw.circle(surface, p.colour, (round(px), round(py)), radius)
 
 # A single number becomes a (min, max) pair that doesnt vary
 

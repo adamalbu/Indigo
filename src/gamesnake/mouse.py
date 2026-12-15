@@ -1,9 +1,7 @@
 import pygame
 
-from gamesnake.stage import Stage
-
 # Pygame Also Allows Us To Get Input From the Mouse
-# Similarly, You Can Access this with Mouse.(function), e.g Mouse.down
+# Similarly, You Can Access this with Mouse.(function), e.g. Mouse.down
 
 class _Mouse:
     def __init__(self):
@@ -20,15 +18,6 @@ class _Mouse:
     @property
     def y(self):
         return pygame.mouse.get_pos()[1]
-
-    # Mouse position in the WORLD, rather than on the screen. They differ when the camera has moved!
-    @property
-    def world_x(self):
-        return self.x + Stage._offset()[0]
-
-    @property
-    def world_y(self):
-        return self.y + Stage._offset()[1]
 
     # This Checks If the Mouse's Left Click is Currently Being Held Down
     @property

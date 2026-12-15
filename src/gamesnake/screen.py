@@ -79,7 +79,8 @@ class _Screen:
         Advance: Whether to update the content of the screen or not"""
         # Draw order: camera, backdrop, tiles, sprites, particles, then zones
         Stage._draw_frame(
-            advance,
+            self.surface,
+            advance
         )
         # NEW: finished-picture hooks (QR code, and the copy of the screen that
         # phones show)
