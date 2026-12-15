@@ -20,6 +20,7 @@ import textwrap
 
 import pygame
 
+from gamesnake import sprite
 from indigo import GameSnake
 from indigo.GameSnake import *
 
@@ -381,11 +382,11 @@ def load_rules():
     return rules
 
 
-class Crown(GameSnake._Drawn):
+class Crown(sprite._Drawn):
     """A gold crown. Use it like any sprite:   Crown(x, y, 56)   then .go_to(), .hide(), .delete()
     fixed=True sticks it to the screen (menus), fixed=False puts it in the world (above a player)."""
 
-    _LOOKS = ("px",)
+    _LOOKS = frozenset(["px"])
 
     def __init__(self, x=None, y=None, px=48, fixed=True):
         self.px = px
@@ -422,7 +423,7 @@ class Crown(GameSnake._Drawn):
                 (int(px * (w - 1)), int(py * (h - 1)) + max(2, w // 18)),
                 max(2, w // 14),
             )
-        return [("crown", image)]
+        return "crown", image
 
 
 # ==========================================================
@@ -904,7 +905,7 @@ def _layout_rows(layout):
     return [r.ljust(cols, "x") for r in rows]
 
 
-class MapPreview(GameSnake._Drawn):
+class MapPreview(sprite._Drawn):
     """A little picture of a stage: ground is light, blast zones are red, spawn points are gold dots."""
 
     _LOOKS = ("max_w", "max_h")
@@ -935,7 +936,7 @@ class MapPreview(GameSnake._Drawn):
             image = pygame.transform.scale(
                 small, (int(cols * factor), int(count * factor))
             )
-        return [("mappreview", image.convert_alpha())]
+        return "mappreview", image.convert_alpha()
 
 
 async def map_select(maps, choice=0):

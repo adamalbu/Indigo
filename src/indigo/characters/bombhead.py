@@ -1,7 +1,11 @@
 import math
 
 from indigo.Controls import PLAYER_COLOURS
-from indigo.GameSnake import Box, Particles, Zone, Text, Stage
+from gamesnake.particles import Particles
+from gamesnake.zone import Zone
+from gamesnake.stage import Stage
+from gamesnake.box import Box
+from gamesnake.text import Text
 from gamesnake.sound import Sound
 from gamesnake.screen import Screen
 import indigo.game.game as _game

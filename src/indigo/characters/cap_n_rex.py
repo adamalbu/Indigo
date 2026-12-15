@@ -1,7 +1,10 @@
 import math
 
 from indigo.Controls import PLAYER_COLOURS
-from indigo.GameSnake import Particles, Box, Text, Stage
+from gamesnake.particles import Particles
+from gamesnake.stage import Stage
+from gamesnake.box import Box
+from gamesnake.text import Text
 from gamesnake.screen import Screen
 from indigo.game.combat.hitbox import Hitbox, _NoReflect
 from indigo.game.combat.move import Move

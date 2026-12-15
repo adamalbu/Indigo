@@ -7,7 +7,10 @@ import pygame
 from indigo import Network, MatchSystem as ms
 from gamesnake.screen import Screen
 from indigo.Controls import ACTIONS, PLAYER_COLOURS
-from indigo.GameSnake import Keyboard, Mouse, Gamepad, Text
+from gamesnake.gamepad import Gamepad
+from gamesnake.mouse import Mouse
+from gamesnake.keyboard import Keyboard
+from gamesnake.text import Text
 from indigo.Menus import MENU_BG, Menu, Item
 from indigo.game.settings import settings
 from indigo.game.map import MAPS

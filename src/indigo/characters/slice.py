@@ -4,7 +4,9 @@ import pygame
 
 from indigo import MatchSystem as ms
 from indigo.Controls import PLAYER_COLOURS
-from indigo.GameSnake import Particles, Box, Text
+from gamesnake.particles import Particles
+from gamesnake.box import Box
+from gamesnake.text import Text
 from indigo.characters.the_watcher import floor_below
 import indigo.game.game as _game
 from indigo.game.combat.hitbox import Hitbox

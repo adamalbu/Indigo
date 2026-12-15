@@ -24,7 +24,9 @@ from indigo.game.combat.move import Move
 from indigo.game.combat.projectile import Projectile
 from indigo.game.player import COYOTE_TIME, Player
 from indigo.game.rng import sim_rng
-from indigo.GameSnake import Box, Particles, Text
+from gamesnake.particles import Particles
+from gamesnake.box import Box
+from gamesnake.text import Text
 from gamesnake.sound import Sound
 
 CASINO_COINS = 3  # coins on the meter

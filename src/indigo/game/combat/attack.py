@@ -1,6 +1,6 @@
-from indigo.GameSnake import Sprite
 from indigo.game.combat.hitbox import Hitbox
 from indigo.game.combat.move import Move
+import gamesnake.sprite.sprite
 
 # Attack - the simple "startup / active / recovery" move (one hitbox)
 
@@ -104,7 +104,7 @@ class Attack(Move):
         if pose_now:
             if self.pose_visual is None:
                 self._pose_was_visible = o.visible
-                self.pose_visual = Sprite(self.pose_sprite_name, o.x, o.y, o.size)
+                self.pose_visual = gamesnake.sprite.py.Sprite(self.pose_sprite_name, o.x, o.y, o.size)
                 self.pose_visual.rotate_mode = "flip"
             o.visible = False
             self.pose_visual.go_to(o.x, o.y)

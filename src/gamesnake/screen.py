@@ -3,7 +3,10 @@ import asyncio
 
 import pygame
 
-from indigo import Keyboard, Mouse, Gamepad, Stage
+from gamesnake.gamepad import Gamepad
+from gamesnake.mouse import Mouse
+from gamesnake.keyboard import Keyboard
+from gamesnake.stage import Stage
 
 
 class _Screen:
@@ -101,6 +104,14 @@ class _Screen:
         number of frames specified, or how many freeze frames are currently left,
         whichever is larger. The freeze happens at the next `Screen.update()`."""
         self._freeze_frames = max(self._freeze_frames, int(frames))
+
+    @property
+    def width(self):
+        return self.surface.get_size()[0]
+
+    @property
+    def height(self):
+        return self.surface.get_size()[1]
 
     # Using Pygame, We can Modify the Size of The Screen, to Enlarge it,
     # and go beyond the typical size!

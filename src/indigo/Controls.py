@@ -2,9 +2,10 @@ import copy
 import json
 import os
 
+from gamesnake.gamepad import Gamepad
+from gamesnake.keyboard import Keyboard
 from gamesnake.sound import Sound
 from gamesnake.screen import Screen
-from indigo.GameSnake import *
 
 __all__ = [
     "MAX_PLAYERS",

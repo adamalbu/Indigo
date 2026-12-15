@@ -1,4 +1,4 @@
-from indigo.GameSnake import TileMap
+from gamesnake.tilemap import TileMap
 
 default_stage = """
 QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ

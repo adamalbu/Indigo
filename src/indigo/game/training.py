@@ -7,7 +7,11 @@ from indigo.Controls import MAX_PLAYERS
 from indigo.game.dummy import DUMMY_BEHAVIOURS
 from indigo.game.map import MAPS
 from indigo.game.settings import settings
-from indigo.GameSnake import Box, Gamepad, Keyboard, Particles, Text
+from gamesnake.gamepad import Gamepad
+from gamesnake.keyboard import Keyboard
+from gamesnake.particles import Particles
+from gamesnake.box import Box
+from gamesnake.text import Text
 from indigo.Menus import MENU_BG, Item, Menu, character_select
 
 # ==========================================================

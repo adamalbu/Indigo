@@ -8,13 +8,10 @@ tracemalloc.start()
 from indigo.game.game import (
     async_main,
 )
-from indigo.GameSnake import *
 
 def main():
-
-
     # Set the Screen Size and FPS
-    Screen.size(1280, 720)
+    Screen.resize(1280, 720)
     Screen.fps = 60
 
     # Allows the Screen to be Moved and Altered

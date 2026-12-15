@@ -24,9 +24,9 @@ from indigo.Menus import (
     Item,
     Menu,
     Nav,
-    Text,
     _text_entry,
 )
+from gamesnake.text import Text
 
 __all__ = ["online_menu"]
 

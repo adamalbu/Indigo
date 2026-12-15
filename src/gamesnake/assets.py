@@ -4,8 +4,7 @@ from importlib.resources import files
 
 import pygame
 
-from indigo.GameSnake import _font_cache
-
+_font_cache = {}
 
 def _find_project_folder():
     main = sys.modules.get("__main__")

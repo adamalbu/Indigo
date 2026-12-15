@@ -6,6 +6,7 @@ import indigo.MatchSystem as ms  # crowns + the renameable match awards
 from indigo.Controls import *
 from indigo.GameSnake import *
 from indigo.Remote import Remote  # phones used as controllers (see Remote.py)
+import gamesnake.sprite.py
 
 # Really, Really Overly Complicated Menu System, That Is essentially verbatim copied from around the internet.
 
@@ -891,7 +892,7 @@ async def character_select(
             cls = characters[tile]
             try:
                 preview = make(
-                    Sprite(
+                    gamesnake.sprite.py.Sprite(
                         getattr(cls, "preview", "player"),
                         x,
                         y - 20,
