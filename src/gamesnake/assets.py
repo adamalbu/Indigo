@@ -24,8 +24,17 @@ _image_cache = {}
 def assets_dir():
     return files("indigo") / "assets"
 
+
+def _assets_path(*parts):
+    path = assets_dir()
+    for part in parts:
+        path = path / part
+    return str(path)
+
 def _load_images_from_disk(kind, name):
-    folder = os.path.join(_project_dir, kind)
+    folder = _assets_path(kind)
+    if not os.path.isdir(folder):
+        folder = os.path.join(_project_dir, kind)
     if not os.path.isdir(folder):
         raise FileNotFoundError(
             f"Error!: No Folder Named '{kind}'. It Should Be Next to Your Script, Here: {_project_dir}"
@@ -48,17 +57,17 @@ def _load_images_from_disk(kind, name):
                 for f in files
             ]
 
-    found = sorted({os.path.splitext(f)[0] for f in os.listdir(folder)})
+    found = sorted({os.path.splitext(f)[0] for f in os.listdir(folder) if os.path.isfile(os.path.join(folder, f))})
     raise FileNotFoundError(
         f"Error!: Could Not Find '{name}' in your '{kind}' folder. Found: {', '.join(found) or 'Nothing'}"
     )
 
 
 def _load_images(kind, name):
-    kind = assets_dir / kind
-    if (kind, name) not in _image_cache:
-        _image_cache[(kind, name)] = _load_images_from_disk(kind, name)
-    return _image_cache[(kind, name)]
+    key = (kind, name)
+    if key not in _image_cache:
+        _image_cache[key] = _load_images_from_disk(kind, name)
+    return _image_cache[key]
 
 
 def _get_font(name, size, bold, italic):
@@ -68,7 +77,9 @@ def _get_font(name, size, bold, italic):
         if (
             name is not None
         ):  # first look in a folder called "fonts" next to your script, then at the fonts installed on the computer
-            folder = os.path.join(_project_dir, assets_dir() / "fonts")
+            folder = _assets_path("fonts")
+            if not os.path.isdir(folder):
+                folder = os.path.join(_project_dir, "fonts")
             if os.path.isdir(
                 folder
             ):  # compared in lower case, because "Pixelart.TTF" is a different file to "Pixelart.ttf" on Linux and in the browser
@@ -93,7 +104,9 @@ def _get_font(name, size, bold, italic):
 
 
 def _find_sound(name):
-    folder = os.path.join(_project_dir, assets_dir / "sounds")
+    folder = _assets_path("sounds")
+    if not os.path.isdir(folder):
+        folder = os.path.join(_project_dir, "sounds")
     if not os.path.isdir(folder):
         raise FileNotFoundError(
             f"Error!: No Folder Named 'sounds'. It Should Be Next to Your Script, Here: {_project_dir}"

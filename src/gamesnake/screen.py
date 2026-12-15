@@ -25,9 +25,10 @@ class _Screen:
         # For example, the QR code; Remote.py also copies the picture to phones
         self.overlays = []
 
-        self.surface = self._initialize_surface(width, height, resizeable)
+        self._initialize_surface(width, height, resizeable)
 
-    def _initialize_surface( self, width, height, resizeable=False, fullscreen=False )-> pygame.Surface:
+
+    def _initialize_surface( self, width, height, resizeable=False, fullscreen=False ):
         flags = pygame.SCALED
         if resizeable:
             flags |= pygame.RESIZABLE
@@ -40,7 +41,9 @@ class _Screen:
             self.background,
         )
 
-        return surface
+    @property
+    def surface(self) -> pygame.Surface:
+        return pygame.display.get_surface()
 
     # This is probably the most important function in the code
     async def update(self):
@@ -78,6 +81,9 @@ class _Screen:
         """Draws one frame and awaits for the next one.
         Advance: Whether to update the content of the screen or not"""
         # Draw order: camera, backdrop, tiles, sprites, particles, then zones
+        print("frame", advance)
+        # FIXME: no red square?
+        self.surface.fill("red", (0, 0, 50, 50))
         Stage._draw_frame(
             self.surface,
             advance
@@ -119,19 +125,24 @@ class _Screen:
     def resize(
         self, width, height,
     ):  # Simply input your desired width and height in pixels!
+        flags = self.surface.get_flags() if self.surface else pygame.SCALED
+        pygame.display.set_mode((width, height), flags)
         self.surface.fill(self.background)
-        pygame.display.set_mode((width, height))
 
     def _change_flag(self, flag: int, on: bool):
         size = self.surface.get_size()
         flags = self.surface.get_flags()
+        current = bool(flags & flag)
+        if current == bool(on):
+            return
 
         if on:
             flags |= flag
         else:
-            flags &= flag
+            flags &= ~flag
 
         pygame.display.set_mode(size, flags)
+        self.surface.fill(self.background)
 
     def _toggle_flag(self, flag: int):
         size = self.surface.get_size()
@@ -139,6 +150,7 @@ class _Screen:
         flags ^= flag
 
         pygame.display.set_mode(size, flags)
+        self.surface.fill(self.background)
 
     @property
     def resizeable(self):

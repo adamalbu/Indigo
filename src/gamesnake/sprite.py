@@ -307,7 +307,6 @@ class Sprite:
         if self.visible:
             ox, oy = (0, 0) if self.fixed else Stage._offset(Screen.surface)
             image = self._image()
-            print(image)
             Screen.surface.blit(
                 image, image.get_rect(center=(self.x - ox, self.y - oy))
             )

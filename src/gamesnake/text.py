@@ -25,7 +25,7 @@ def _wrap_lines(text, font, width):
         line = ""
         for word in paragraph.split(" "):
             trial = word if not line else line + " " + word
-            if line and font.resize(trial)[0] > width:
+            if line and font.size(trial)[0] > width:
                 lines.append(line)
                 line = word
             else:
