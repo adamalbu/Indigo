@@ -2,7 +2,6 @@ import pygame
 
 from gamesnake.assets import _get_font
 from gamesnake.sprite import _Drawn
-from indigo.GameSnake import _wrap_lines
 
 # Text is a Sprite that draws WORDS instead of a picture. Perfect for menus, scores and name tags!
 #

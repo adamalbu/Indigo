@@ -83,4 +83,4 @@ class Box(_Drawn):
                 int(self.border),
                 border_radius=int(self.radius),
             )
-        return [("box", image)]
+        return "box", image

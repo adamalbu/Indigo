@@ -9,6 +9,10 @@ class _Mouse:
         self._right_clicked = False
         self._middle_clicked = False
 
+    @property
+    def pos(self):
+        return pygame.mouse.get_pos()
+
     # This Returns The Mouse's X Co-Ordinate (on the screen)
     @property
     def x(self):

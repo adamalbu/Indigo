@@ -1,6 +1,6 @@
 from indigo.game.combat.hitbox import Hitbox
 from indigo.game.combat.move import Move
-import gamesnake.sprite.sprite
+from gamesnake.sprite import Sprite
 
 # Attack - the simple "startup / active / recovery" move (one hitbox)
 
@@ -21,8 +21,8 @@ class Attack(Move):
         active,
         recovery,
         damage,
-        knockbackx,
-        knockbacky,
+        knockback_x,
+        knockback_y,
         angle,
         stun,
         mode="angle",
@@ -58,8 +58,8 @@ class Attack(Move):
                 height,
                 offset,
                 damage,
-                knockbackx,
-                knockbacky,
+                knockback_x,
+                knockback_y,
                 angle,
                 stun,
                 mode,

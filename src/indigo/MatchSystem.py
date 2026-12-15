@@ -21,8 +21,6 @@ import textwrap
 import pygame
 
 from gamesnake import sprite
-from indigo import GameSnake
-from indigo.GameSnake import *
 
 FPS = 60
 CREDIT_FRAMES = (

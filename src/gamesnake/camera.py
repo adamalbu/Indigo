@@ -1,7 +1,13 @@
-from gamesnake.screen import Screen
+import pygame
 
 # The camera is the point in the world that sits in the middle of the screen.
 # Sprites keep their world co-ordinates, and we just shift everything when drawing.
+
+def _size():
+    return pygame.display.get_surface().get_size()
+
+def _surface():
+    return pygame.display.get_surface()
 
 class _Camera:
     def __init__(self):
@@ -13,7 +19,7 @@ class _Camera:
 
     @property
     def x(self):
-        return Screen.width / 2 if self._x is None else self._x
+        return _size()[0] / 2 if self._x is None else self._x
 
     @x.setter
     def x(self, value):
@@ -21,7 +27,7 @@ class _Camera:
 
     @property
     def y(self):
-        return Screen.height / 2 if self._y is None else self._y
+        return _size()[1] / 2 if self._y is None else self._y
 
     @y.setter
     def y(self, value):
@@ -62,7 +68,7 @@ class _Camera:
                 self.x += (self.target.x - self.x) * k
                 self.y += (self.target.y - self.y) * k
         if self._zone is not None:
-            w, h = Screen.surface.get_size()
+            w, h = _surface().get_size()
             z = self._zone._rect()
             self.x = _limit(self.x, z.left + w / 2, z.right - w / 2)
             self.y = _limit(self.y, z.top + h / 2, z.bottom - h / 2)

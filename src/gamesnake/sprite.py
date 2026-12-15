@@ -7,7 +7,6 @@ import pygame
 
 from gamesnake.assets import _load_images
 from gamesnake.screen import Screen
-from indigo.GameSnake import Sprite
 from gamesnake.mouse import Mouse
 from gamesnake.stage import Stage
 
@@ -178,7 +177,8 @@ class Sprite:
     def touching_mouse(self):
         if self.fixed:
             return self._hitbox_rect().collidepoint(Mouse.x, Mouse.y)
-        return self._hitbox_rect().collidepoint(Mouse.world_x, Mouse.world_y)
+        mouse_x, mouse_y = Stage.world_pos(Mouse.pos, Screen.surface)
+        return self._hitbox_rect().collidepoint(mouse_x, mouse_y)
 
     def touching_edge(self):
         return not self._view().contains(self._hitbox_rect())
@@ -218,7 +218,7 @@ class Sprite:
 
     # What "the edge" means: the screen for fixed sprites, the part of the world the camera can see otherwise
     def _view(self):
-        return Screen.surface.get_rect() if self.fixed else Stage._view_rect()
+        return Screen.surface.get_rect() if self.fixed else Stage._view_rect(Screen.surface)
 
     # Keeps the sprite on the screen if its edge_mode says so.
     # "onscreen" pushes it back in, and "bounce" pushes it back in AND turns it around
@@ -275,7 +275,7 @@ class Sprite:
             self.y += fixed.y - rect.y
 
     def _image(self):
-        image = self._costumes[self.costume][1]
+        image = self._costumes[1]
         if self.size != 100:
             w = max(1, int(image.get_width() * self.size / 100))
             h = max(1, int(image.get_height() * self.size / 100))
@@ -305,8 +305,9 @@ class Sprite:
 
     def _draw(self):
         if self.visible:
-            ox, oy = (0, 0) if self.fixed else Stage._offset()
+            ox, oy = (0, 0) if self.fixed else Stage._offset(Screen.surface)
             image = self._image()
+            print(image)
             Screen.surface.blit(
                 image, image.get_rect(center=(self.x - ox, self.y - oy))
             )

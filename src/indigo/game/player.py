@@ -1,12 +1,12 @@
 from gamesnake.gamepad import Gamepad
 from gamesnake.keyboard import Keyboard
 from gamesnake.particles import Particles
+from gamesnake.sprite import Sprite
 from gamesnake.tilemap import TileMap
 from indigo.Remote import Remote
 from indigo.game.gravity import gravity_scale
 from indigo.game.controls import PAD_CONTROLS
 from indigo.game.combat.attack import Attack
-import gamesnake.sprite.sprite
 
 # How many frames you can still jump after leaving the ground. It's also how the game knows you're standing on
 # something: touching the floor sets coyote_time to COYOTE_TIME, and "exactly COYOTE_TIME" means "grounded this frame".
@@ -19,7 +19,7 @@ PARRY_STUN = (
 RIPOSTE_RANGE_X = 80  # how close you must be to a parried player for neutral+light to become a riposte
 RIPOSTE_RANGE_Y = 45
 
-class Player(gamesnake.sprite.py.Sprite):  # Generalised Player, Superclass for each Character
+class Player(Sprite):  # Generalised Player, Superclass for each Character
     # What the character select screen shows. Every character overrides these, so a new character just works there.
     title = "Fighter"  # the name shown on screen
     blurb = ""  # a short one line description
@@ -409,8 +409,8 @@ class Player(gamesnake.sprite.py.Sprite):  # Generalised Player, Superclass for 
                 active=3,
                 recovery=35,
                 damage=35,
-                knockbackx=3,
-                knockbacky=3,
+                knockback_x=3,
+                knockback_y=3,
                 angle=45,
                 stun=30,
                 sprite_name="ven_riposte",

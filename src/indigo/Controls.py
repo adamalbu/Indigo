@@ -169,8 +169,8 @@ class Settings:
 
     def apply(self):
         Sound.volume = self.volume
-        if Screen.is_fullscreen != self.fullscreen:
-            Screen.fullscreen(self.fullscreen)
+        if Screen.fullscreen != self.fullscreen:
+            Screen.fullscreen = self.fullscreen
 
     def save(self):
         data = {

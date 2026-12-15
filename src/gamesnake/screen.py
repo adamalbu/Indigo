@@ -140,15 +140,25 @@ class _Screen:
 
         pygame.display.set_mode(size, flags)
 
-    def set_resizable(self, on=True):
+    @property
+    def resizeable(self):
+        return self.surface.get_flags() & pygame.RESIZABLE
+
+    @resizeable.setter
+    def resizeable(self, on=True):
         self._change_flag(pygame.RESIZABLE, on)
 
-    def set_fullscreen(self, on=True):
-        self._change_flag(pygame.FULLSCREEN, on)
+    @property
+    def fullscreen(self):
+        return self.surface.get_flags() & pygame.FULLSCREEN
 
-    def toggle_fullscreen(
-        self,
-    ):
-        self._toggle_flag(pygame.FULLSCREEN)
+    @fullscreen.setter
+    def fullscreen(self, on=True):
+        self._change_flag(pygame.FULLSCREEN, on)
+    #
+    # def toggle_fullscreen(
+    #     self,
+    # ):
+    #     self._toggle_flag(pygame.FULLSCREEN)
 
 Screen = _Screen()

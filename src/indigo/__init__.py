@@ -15,7 +15,7 @@ def main():
     Screen.fps = 60
 
     # Allows the Screen to be Moved and Altered
-    Screen.set_resizable(True)
+    Screen.resizeable = True
 
     asyncio.run(async_main())
 

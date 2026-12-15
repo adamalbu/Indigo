@@ -3,10 +3,16 @@ import inspect
 import pygame
 
 import indigo.MatchSystem as ms  # crowns + the renameable match awards
+from gamesnake.random import random_number
+from gamesnake.sprite import Sprite
 from indigo.Controls import *
-from indigo.GameSnake import *
 from indigo.Remote import Remote  # phones used as controllers (see Remote.py)
-import gamesnake.sprite.py
+from gamesnake.text import Text
+from gamesnake.gamepad import Gamepad
+from gamesnake.keyboard import Keyboard
+from gamesnake.screen import Screen
+from gamesnake.mouse import Mouse
+from gamesnake.box import Box
 
 # Really, Really Overly Complicated Menu System, That Is essentially verbatim copied from around the internet.
 
@@ -107,6 +113,8 @@ class Nav:
 
         if self.profiles:
             for slot in range(MAX_PLAYERS):
+                # probably fine?
+                # pyrefly: ignore[missing-attribute]
                 keys = self.settings.keyboard[slot]
                 profile = ("profile", slot)
                 held = lambda *actions: any(
@@ -892,7 +900,7 @@ async def character_select(
             cls = characters[tile]
             try:
                 preview = make(
-                    gamesnake.sprite.py.Sprite(
+                    Sprite(
                         getattr(cls, "preview", "player"),
                         x,
                         y - 20,

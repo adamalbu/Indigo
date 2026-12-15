@@ -10,9 +10,11 @@ import threading
 from collections import namedtuple
 
 import indigo.MatchSystem as ms
+from gamesnake.box import Box
+from gamesnake.keyboard import Keyboard
+from gamesnake.screen import Screen
 from indigo import Network
 from indigo.Controls import MAX_PLAYERS, PLAYER_COLOURS
-from indigo.GameSnake import *
 from indigo.Menus import (
     DARK,
     GOLD,

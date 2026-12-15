@@ -1,3 +1,4 @@
+from functools import cache
 import os
 import sys
 from importlib.resources import files
@@ -17,6 +18,11 @@ _IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".gif", ".bmp")
 _SOUND_TYPES = (".wav", ".ogg", ".mp3")
 _FONT_TYPES = (".ttf", ".otf")
 
+_image_cache = {}
+
+@cache
+def assets_dir():
+    return files("indigo") / "assets"
 
 def _load_images_from_disk(kind, name):
     folder = os.path.join(_project_dir, kind)
@@ -49,7 +55,7 @@ def _load_images_from_disk(kind, name):
 
 
 def _load_images(kind, name):
-    kind = assets / kind
+    kind = assets_dir / kind
     if (kind, name) not in _image_cache:
         _image_cache[(kind, name)] = _load_images_from_disk(kind, name)
     return _image_cache[(kind, name)]
@@ -62,7 +68,7 @@ def _get_font(name, size, bold, italic):
         if (
             name is not None
         ):  # first look in a folder called "fonts" next to your script, then at the fonts installed on the computer
-            folder = os.path.join(_project_dir, assets / "fonts")
+            folder = os.path.join(_project_dir, assets_dir() / "fonts")
             if os.path.isdir(
                 folder
             ):  # compared in lower case, because "Pixelart.TTF" is a different file to "Pixelart.ttf" on Linux and in the browser
@@ -87,7 +93,7 @@ def _get_font(name, size, bold, italic):
 
 
 def _find_sound(name):
-    folder = os.path.join(_project_dir, assets / "sounds")
+    folder = os.path.join(_project_dir, assets_dir / "sounds")
     if not os.path.isdir(folder):
         raise FileNotFoundError(
             f"Error!: No Folder Named 'sounds'. It Should Be Next to Your Script, Here: {_project_dir}"
@@ -108,5 +114,3 @@ def _find_sound(name):
     )
 
 
-_image_cache = {}
-assets = files("indigo") / "assets"
